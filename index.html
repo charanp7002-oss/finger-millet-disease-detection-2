@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenAI-Driven Finger Millet Disease Detection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Floating keyframe animation for the action card */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .animate-float {
+      animation: float 5s ease-in-out infinite;
+    }
+
+    /* Fade-in animation for results */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    /* Drag-over visual state */
+    .drop-zone-active {
+      border-color: #059669 !important;
+      background-color: #ecfdf5 !important;
+    }
+
+    /* Subtle grain texture on hero */
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2316a34a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+  </style>
+</head>
+<body class="bg-stone-50 font-sans text-stone-800 antialiased min-h-screen">
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN LAYOUT — Split screen (hero left, action right)
+       ═══════════════════════════════════════════════════════ -->
+  <main class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- ─── LEFT SIDE: Hero ─── -->
+    <section class="hero-bg relative flex flex-col justify-center px-8 py-16 lg:w-1/2 lg:px-16 xl:px-24 bg-gradient-to-br from-emerald-50 via-stone-50 to-emerald-100 overflow-hidden">
+      <!-- Decorative circles -->
+      <div class="absolute -top-20 -left-20 w-72 h-72 bg-emerald-200/30 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-10 right-10 w-56 h-56 bg-amber-200/20 rounded-full blur-3xl"></div>
+
+      <div class="relative z-10 max-w-xl mx-auto lg:mx-0">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full text-sm font-medium mb-6 shadow-sm">
+          <i data-lucide="leaf" class="w-4 h-4"></i>
+          Powered by Generative AI
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-tight tracking-tight text-stone-900">
+          Smart Agriculture
+          <span class="block text-emerald-600">GenAI</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="mt-6 text-lg sm:text-xl text-stone-600 leading-relaxed max-w-lg">
+          Upload a photo of your <strong class="text-stone-800">Finger Millet</strong> crop for instant,
+          AI-driven disease diagnosis and recovery planning.
+        </p>
+
+        <!-- Feature bullets -->
+        <div class="mt-10 space-y-4">
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 mt-1 w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-md">
+              <i data-lucide="scan-eye" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <p class="font-semibold text-stone-800">Instant Diagnosis</p>
+              <p class="text-sm text-stone-500">AI scans leaf images in seconds, not days.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 mt-1 w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-md">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <p class="font-semibold text-stone-800">Safety Precautions</p>
+              <p class="text-sm text-stone-500">Get actionable precaution guidance instantly.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="flex-shrink-0 mt-1 w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-md">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <p class="font-semibold text-stone-800">GenAI Recovery Plan</p>
+              <p class="text-sm text-stone-500">Personalized recovery plans generated by AI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── RIGHT SIDE: Action Card ─── -->
+    <section class="flex items-center justify-center px-6 py-12 lg:w-1/2 lg:py-16">
+      <div class="w-full max-w-lg">
+
+        <!-- Floating Card -->
+        <div id="actionCard" class="animate-float bg-white/80 backdrop-blur-lg shadow-xl rounded-2xl border border-stone-200/60 p-8">
+
+          <!-- Card Header -->
+          <div class="flex items-center gap-3 mb-6">
+            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+              <i data-lucide="microscope" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h2 class="text-xl font-bold text-stone-900">Crop Analyzer</h2>
+              <p class="text-sm text-stone-500">Upload leaf image for analysis</p>
+            </div>
+          </div>
+
+          <!-- ── Drag & Drop Zone ── -->
+          <div
+            id="dropZone"
+            class="relative border-2 border-dashed border-stone-300 rounded-xl p-8 text-center cursor-pointer transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50/30"
+          >
+            <input
+              type="file"
+              id="fileInput"
+              accept="image/jpeg,image/png"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+            <!-- Upload prompt (shown when no file selected) -->
+            <div id="uploadPrompt" class="flex flex-col items-center gap-3">
+              <span class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+              </span>
+              <div>
+                <p class="font-semibold text-stone-700">Drop your leaf image here</p>
+                <p class="text-sm text-stone-400 mt-1">or click to browse · JPG, PNG</p>
+              </div>
+            </div>
+            <!-- Image preview (hidden by default) -->
+            <div id="previewContainer" class="hidden flex flex-col items-center gap-3">
+              <img id="previewImage" src="" alt="Leaf preview" class="w-full max-h-56 object-contain rounded-lg shadow-sm" />
+              <p id="fileName" class="text-sm text-stone-500 truncate max-w-full"></p>
+            </div>
+          </div>
+
+          <!-- ── Analyze Button ── -->
+          <button
+            id="analyzeBtn"
+            disabled
+            class="mt-5 w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-md"
+          >
+            <i data-lucide="scan-line" class="w-5 h-5" id="btnIconScan"></i>
+            <!-- Spinner (hidden by default) -->
+            <svg id="btnSpinner" class="hidden animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="btnText">Analyze Crop</span>
+          </button>
+
+          <!-- ── Reset Link ── -->
+          <button
+            id="resetBtn"
+            class="hidden mt-3 w-full text-center text-sm text-stone-400 hover:text-emerald-600 transition-colors duration-200"
+          >
+            Clear &amp; upload a different image
+          </button>
+        </div>
+
+        <!-- ═══════════════════════════════════════
+             ERROR BANNER
+             ═══════════════════════════════════════ -->
+        <div id="errorBanner" class="hidden mt-6 animate-fade-in-up">
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start gap-3">
+              <span class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
+                <i data-lucide="triangle-alert" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <p class="font-semibold text-rose-800">Analysis Failed</p>
+                <p id="errorMessage" class="text-sm text-rose-600 mt-1"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════
+             RESULTS DASHBOARD
+             ═══════════════════════════════════════ -->
+        <div id="resultsPanel" class="hidden mt-6 space-y-5 animate-fade-in-up">
+
+          <!-- Disease & Confidence -->
+          <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="bug" class="w-5 h-5 text-amber-600"></i>
+              <h3 class="font-bold text-stone-800">Diagnosis</h3>
+            </div>
+            <p id="diseaseLabel" class="text-2xl font-extrabold text-emerald-700 mb-3"></p>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-3 bg-stone-100 rounded-full overflow-hidden">
+                <div id="confidenceBar" class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+              </div>
+              <span id="confidenceText" class="text-sm font-bold text-emerald-700 min-w-[3.5rem] text-right"></span>
+            </div>
+          </div>
+
+          <!-- Symptoms -->
+          <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="stethoscope" class="w-5 h-5 text-orange-500"></i>
+              <h3 class="font-bold text-stone-800">Detected Symptoms</h3>
+            </div>
+            <p id="symptomsText" class="text-sm text-stone-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Precautions -->
+          <div class="bg-white rounded-xl border border-stone-200 shadow-sm p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="shield-check" class="w-5 h-5 text-blue-500"></i>
+              <h3 class="font-bold text-stone-800">Safety Precautions</h3>
+            </div>
+            <p id="precautionsText" class="text-sm text-stone-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Recovery Plan (GenAI highlight) -->
+          <div class="bg-emerald-50 rounded-xl border border-emerald-200 shadow-sm p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i>
+              <h3 class="font-bold text-emerald-800">GenAI Recovery Plan</h3>
+              <span class="ml-auto text-xs bg-emerald-200 text-emerald-800 px-2.5 py-0.5 rounded-full font-medium">AI Generated</span>
+            </div>
+            <p id="recoveryPlanText" class="text-sm text-emerald-900/80 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════ -->
+  <footer class="bg-white border-t border-stone-200 py-6 px-8 text-center">
+    <p class="text-sm text-stone-400">
+      &copy; 2026 Smart Agriculture GenAI &middot; Finger Millet Disease Detection &middot; Built with
+      <span class="text-emerald-600 font-medium">Generative AI</span>
+    </p>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════
+       JAVASCRIPT
+       ═══════════════════════════════════════════════════════ -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ─── DOM References ───
+    const dropZone         = document.getElementById('dropZone');
+    const fileInput        = document.getElementById('fileInput');
+    const uploadPrompt     = document.getElementById('uploadPrompt');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage     = document.getElementById('previewImage');
+    const fileNameEl       = document.getElementById('fileName');
+    const analyzeBtn       = document.getElementById('analyzeBtn');
+    const btnIconScan      = document.getElementById('btnIconScan');
+    const btnSpinner       = document.getElementById('btnSpinner');
+    const btnText          = document.getElementById('btnText');
+    const resetBtn         = document.getElementById('resetBtn');
+    const errorBanner      = document.getElementById('errorBanner');
+    const errorMessage     = document.getElementById('errorMessage');
+    const resultsPanel     = document.getElementById('resultsPanel');
+    const diseaseLabel     = document.getElementById('diseaseLabel');
+    const confidenceBar    = document.getElementById('confidenceBar');
+    const confidenceText   = document.getElementById('confidenceText');
+    const symptomsText     = document.getElementById('symptomsText');
+    const precautionsText  = document.getElementById('precautionsText');
+    const recoveryPlanText = document.getElementById('recoveryPlanText');
+
+    // ─── State ───
+    let selectedFile = null;
+
+    // ─── Drag & Drop Events ───
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('drop-zone-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('drop-zone-active');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+
+    // ─── File Input Change ───
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    // ─── Handle selected file ───
+    function handleFile(file) {
+      // Validate type
+      if (!['image/jpeg', 'image/png'].includes(file.type)) {
+        showError('Please upload a JPG or PNG image.');
+        return;
+      }
+
+      selectedFile = file;
+
+      // Show preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        uploadPrompt.classList.add('hidden');
+        previewContainer.classList.remove('hidden');
+        fileNameEl.textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+
+      // Enable the analyze button
+      analyzeBtn.disabled = false;
+      resetBtn.classList.remove('hidden');
+
+      // Reset previous results/errors
+      hideResults();
+      hideError();
+    }
+
+    // ─── Reset UI ───
+    resetBtn.addEventListener('click', () => {
+      resetUI();
+    });
+
+    function resetUI() {
+      selectedFile = null;
+      fileInput.value = '';
+      previewImage.src = '';
+      uploadPrompt.classList.remove('hidden');
+      previewContainer.classList.add('hidden');
+      fileNameEl.textContent = '';
+      analyzeBtn.disabled = true;
+      resetBtn.classList.add('hidden');
+      setButtonLoading(false);
+      hideResults();
+      hideError();
+    }
+
+    // ─── Button states ───
+    function setButtonLoading(loading) {
+      if (loading) {
+        analyzeBtn.disabled = true;
+        btnIconScan.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+        btnText.textContent = 'Scanning Crop...';
+      } else {
+        analyzeBtn.disabled = !selectedFile;
+        btnIconScan.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+        btnText.textContent = 'Analyze Crop';
+      }
+    }
+
+    // ─── Error Banner ───
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorBanner.classList.remove('hidden');
+      // Re-trigger animation
+      errorBanner.classList.remove('animate-fade-in-up');
+      void errorBanner.offsetWidth; // force reflow
+      errorBanner.classList.add('animate-fade-in-up');
+      hideResults();
+    }
+
+    function hideError() {
+      errorBanner.classList.add('hidden');
+    }
+
+    // ─── Results Panel ───
+    function showResults(data) {
+      hideError();
+
+      // Disease & Confidence
+      diseaseLabel.textContent = data.disease_label;
+      const pct = Math.round(data.confidence * 100);
+      confidenceText.textContent = pct + '%';
+      // Animate bar after a tiny delay
+      requestAnimationFrame(() => {
+        confidenceBar.style.width = pct + '%';
+      });
+
+      // Symptoms
+      symptomsText.textContent = data.symptoms;
+
+      // Precautions
+      precautionsText.textContent = data.precautions;
+
+      // Recovery Plan
+      recoveryPlanText.textContent = data.recovery_plan;
+
+      // Show panel
+      resultsPanel.classList.remove('hidden');
+      // Re-trigger animation
+      resultsPanel.classList.remove('animate-fade-in-up');
+      void resultsPanel.offsetWidth;
+      resultsPanel.classList.add('animate-fade-in-up');
+    }
+
+    function hideResults() {
+      resultsPanel.classList.add('hidden');
+      confidenceBar.style.width = '0%';
+    }
+
+    // ─── Analyze Button Click ───
+    analyzeBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      setButtonLoading(true);
+      hideError();
+      hideResults();
+
+      // Pause the floating animation while loading (keep card stable)
+      const actionCard = document.getElementById('actionCard');
+      actionCard.classList.remove('animate-float');
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        const response = await fetch('/api/v1/analyses', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          // Handle 400 and other error statuses
+          const detail = result?.detail || result?.message || 'An unknown error occurred. Please try again.';
+          showError(detail);
+        } else {
+          // Success — populate results
+          showResults(result.data || result);
+        }
+
+      } catch (err) {
+        // Network or parsing errors
+        showError('Network error — could not reach the analysis server. Please check your connection and try again.');
+        console.error('Fetch error:', err);
+      } finally {
+        setButtonLoading(false);
+        actionCard.classList.add('animate-float');
+      }
+    });
+  </script>
+
+</body>
+</html>
